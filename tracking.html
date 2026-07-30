@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lacak Laporan — SpeakUp-Kampus</title>
+  <meta name="description" content="Lacak status laporan aspirasimu menggunakan kode tracking unik. Pantau progres secara real-time.">
+  <meta name="theme-color" content="#06060b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon">🛡️</div>
+        <span>SpeakUp-Kampus</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Beranda</a>
+        <a href="tracking.html">Lacak Laporan</a>
+        <a href="lapor.html" class="nav-cta">Sampaikan Aspirasi</a>
+      </div>
+      <button class="nav-mobile-toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Background -->
+  <div class="page-wrapper">
+    <div class="hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="grid-overlay"></div>
+    </div>
+
+    <div class="tracking-container">
+      <div class="form-header reveal">
+        <h1>Lacak <span class="gradient-text">Laporanmu</span></h1>
+        <p>Masukkan kode tracking yang kamu dapatkan saat mengirim aspirasi untuk melihat status terkini.</p>
+      </div>
+
+      <!-- Search Box -->
+      <div class="glass-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <form id="trackingForm" onsubmit="return false;">
+          <div class="tracking-search">
+            <input 
+              type="text" 
+              id="trackingInput" 
+              class="form-input" 
+              placeholder="SPK-XXXXXXXX"
+              maxlength="12"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" class="btn btn-primary" id="trackBtn" onclick="searchTracking()">
+              <span class="btn-icon">🔍</span>
+              <span id="trackBtnText">Lacak</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" style="display:none;">
+        <div class="glass-card" style="padding: 2rem;">
+          <div class="loading-overlay" style="padding: 2rem;">
+            <div class="loading-spinner" style="width:36px;height:36px;border:3px solid rgba(255,255,255,0.06);border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+            <p style="color:var(--text-tertiary);font-size:0.9rem;">Mencari laporan...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="tracking-result" id="trackingResult">
+        <div class="tracking-result-card glass-card">
+          <!-- Status Timeline -->
+          <div class="status-timeline" id="statusTimeline">
+            <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+            
+            <div class="timeline-step completed" id="step1">
+              <div class="timeline-dot">📩</div>
+              <span class="timeline-label">Terkirim</span>
+            </div>
+            <div class="timeline-step" id="step2">
+              <div class="timeline-dot">👀</div>
+              <span class="timeline-label">Ditinjau</span>
+            </div>
+            <div class="timeline-step" id="step3">
+              <div class="timeline-dot">✅</div>
+              <span class="timeline-label">Selesai</span>
+            </div>
+          </div>
+
+          <!-- Report Details -->
+          <div class="report-details">
+            <div class="detail-row">
+              <span class="detail-label">Status</span>
+              <span class="detail-value" id="resultStatus"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Kategori</span>
+              <span class="detail-value" id="resultKategori"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Tanggal</span>
+              <span class="detail-value" id="resultDate"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Isi Laporan</span>
+              <span class="detail-value" id="resultIsi"></span>
+            </div>
+          </div>
+
+          <!-- Admin Notes (if any) -->
+          <div class="admin-notes-box" id="adminNotesBox" style="display: none;">
+            <div class="notes-label">💬 Catatan dari Tim Peninjau</div>
+            <p id="adminNotesText"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Not Found State -->
+      <div class="not-found-state" id="notFoundState">
+        <div class="glass-card" style="padding: 2.5rem;">
+          <div class="nf-icon">🔍</div>
+          <h3>Laporan Tidak Ditemukan</h3>
+          <p>Pastikan kode tracking yang kamu masukkan sudah benar. Kode terdiri dari format <strong>SPK-XXXXXXXX</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-text">© 2026 SpeakUp-Kampus. Platform ini tidak menyimpan data identitas pengguna.</p>
+      <div class="footer-links">
+        <a href="index.html">Beranda</a>
+        <a href="lapor.html">Kirim Aspirasi</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+  <script src="tracking.js"></script>
+</body>
+</html>

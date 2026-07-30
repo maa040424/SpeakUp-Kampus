@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirim Aspirasi — SpeakUp-Kampus</title>
+  <meta name="description" content="Sampaikan aspirasi, kritik, atau keluhan kampusmu secara anonim. Tanpa login, tanpa identitas.">
+  <meta name="theme-color" content="#06060b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon">🛡️</div>
+        <span>SpeakUp-Kampus</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Beranda</a>
+        <a href="tracking.html">Lacak Laporan</a>
+        <a href="lapor.html" class="nav-cta">Sampaikan Aspirasi</a>
+      </div>
+      <button class="nav-mobile-toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Background -->
+  <div class="page-wrapper">
+    <div class="hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="grid-overlay"></div>
+    </div>
+
+    <div class="form-container">
+      <!-- Form State -->
+      <div id="formState">
+        <div class="form-header reveal">
+          <h1>Sampaikan <span class="gradient-text">Aspirasimu</span></h1>
+          <p>Tulis aspirasi, kritik, atau keluhanmu secara anonim. Identitasmu sepenuhnya terlindungi.</p>
+        </div>
+
+        <div class="form-card glass-card reveal">
+          <form id="laporForm" autocomplete="off" novalidate>
+            <!-- Honeypot -->
+            <div class="honey-field" aria-hidden="true">
+              <label for="website">Website</label>
+              <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <!-- Kategori -->
+            <div class="form-group">
+              <label for="kategori">Kategori <span class="required">*</span></label>
+              <select id="kategori" name="kategori" class="form-select" required>
+                <option value="" disabled selected>Pilih kategori laporan...</option>
+                <option value="Akademik">📚 Akademik</option>
+                <option value="Fasilitas">🏗️ Fasilitas</option>
+                <option value="Pelayanan">🤝 Pelayanan</option>
+                <option value="Organisasi">👥 Organisasi</option>
+                <option value="Lainnya">📋 Lainnya</option>
+              </select>
+            </div>
+
+            <!-- Isi Laporan -->
+            <div class="form-group">
+              <label for="isiLaporan">Isi Laporan <span class="required">*</span></label>
+              <textarea 
+                id="isiLaporan" 
+                name="isi_laporan" 
+                class="form-textarea" 
+                placeholder="Tuliskan aspirasi, kritik, atau keluhanmu di sini. Jelaskan dengan detail agar laporanmu dapat ditindaklanjuti dengan baik..."
+                required
+                minlength="20"
+                maxlength="2000"
+              ></textarea>
+              <div class="char-counter" id="charCounter">0 / 2000 karakter</div>
+            </div>
+
+            <!-- Persetujuan -->
+            <div class="form-group">
+              <label class="checkbox-group">
+                <input type="checkbox" id="agreement" name="agreement" required>
+                <span class="checkbox-label">
+                  Saya menyatakan bahwa laporan ini dibuat dengan bertanggung jawab, tidak mengandung fitnah, ujaran kebencian, atau informasi palsu yang merugikan pihak tertentu.
+                </span>
+              </label>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary form-submit" id="submitBtn" disabled>
+              <span class="btn-icon">📤</span>
+              <span id="submitText">Kirim Aspirasi Anonim</span>
+            </button>
+          </form>
+
+          <!-- Privacy Note -->
+          <div class="privacy-note">
+            <span class="privacy-icon">🔒</span>
+            <p>Platform ini tidak menyimpan IP address, cookie, atau data identitas apapun. Koneksi Anda terenkripsi menggunakan HTTPS. Laporan hanya dapat dibaca oleh tim peninjau yang berwenang.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success State -->
+      <div class="success-state glass-card" id="successState">
+        <div class="success-icon">✅</div>
+        <h2>Aspirasi Terkirim!</h2>
+        <p>Laporanmu telah berhasil dikirim secara anonim. Simpan kode tracking di bawah untuk memantau progres laporanmu.</p>
+        
+        <div class="tracking-code-box">
+          <span class="code" id="trackingCodeDisplay">SPK-XXXXXXXX</span>
+          <button class="btn-copy" id="copyCodeBtn" onclick="copyTrackingCode()">📋 Salin</button>
+        </div>
+
+        <div class="success-warning">
+          <span>⚠️</span>
+          <span>Simpan kode ini! Kode tracking hanya ditampilkan sekali dan tidak dapat dipulihkan.</span>
+        </div>
+
+        <div class="success-actions">
+          <a href="tracking.html" class="btn btn-primary btn-sm">
+            <span class="btn-icon">🔍</span>
+            Lacak Laporan
+          </a>
+          <button class="btn btn-secondary btn-sm" onclick="resetForm()">
+            <span class="btn-icon">📝</span>
+            Kirim Lagi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-text">© 2026 SpeakUp-Kampus. Platform ini tidak menyimpan data identitas pengguna.</p>
+      <div class="footer-links">
+        <a href="index.html">Beranda</a>
+        <a href="tracking.html">Lacak Laporan</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+  <script src="lapor.js"></script>
+</body>
+</html>

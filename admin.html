@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — SpeakUp-Kampus</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#06060b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- ============================================
+       LOGIN PAGE
+       ============================================ -->
+  <div class="login-wrapper" id="loginWrapper">
+    <div class="login-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">🛡️</div>
+        <span>SpeakUp-Kampus</span>
+      </div>
+      <h1>Admin Panel</h1>
+      <p class="login-subtitle">Masuk untuk mengelola laporan aspirasi mahasiswa.</p>
+
+      <div class="login-error" id="loginError">
+        <span>⚠️</span>
+        <span id="loginErrorText">Email atau password salah.</span>
+      </div>
+
+      <form class="login-form" id="loginForm" onsubmit="return false;">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="admin@kampus.ac.id" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="Masukkan password" required>
+        </div>
+        <button type="submit" class="btn-login" id="loginBtn">
+          <span id="loginBtnText">Masuk</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================
+       DASHBOARD
+       ============================================ -->
+  <div class="dashboard" id="dashboard">
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">🛡️</div>
+        <span>SpeakUp Admin</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-nav-item active" data-page="dashboard" onclick="switchPage('dashboard')">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </div>
+        <div class="sidebar-nav-item" data-page="reports" onclick="switchPage('reports')">
+          <span class="nav-icon">📋</span>
+          <span>Laporan</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div class="user-info">
+            <div class="user-name" id="userName">Admin</div>
+            <div class="user-role">Administrator</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()">
+          <span>🚪</span>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="main-header">
+        <div>
+          <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleSidebar()">☰</button>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p class="header-subtitle" id="pageSubtitle">Ringkasan laporan aspirasi mahasiswa</p>
+        </div>
+        <div>
+          <button class="btn-modal-save" onclick="loadReports()" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+            🔄 Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Dashboard View -->
+      <div id="dashboardView">
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <div class="stat-icon icon-total">📊</div>
+            <div class="stat-value" id="statTotal">-</div>
+            <div class="stat-title">Total Laporan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon icon-pending">⏳</div>
+            <div class="stat-value" id="statPending">-</div>
+            <div class="stat-title">Pending</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon icon-review">👀</div>
+            <div class="stat-value" id="statReview">-</div>
+            <div class="stat-title">Ditinjau</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon icon-done">✅</div>
+            <div class="stat-value" id="statDone">-</div>
+            <div class="stat-title">Selesai</div>
+          </div>
+        </div>
+
+        <!-- Category Chart -->
+        <div class="chart-container" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; margin-top: 1.5rem;">
+          <h3 style="margin-top:0; margin-bottom: 1rem; color: var(--text-main); font-size: 1.1rem; font-weight: 600;">Ranking Kategori Laporan</h3>
+          <div style="height: 300px; width: 100%; position: relative;">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reports View -->
+      <div id="reportsView" style="display: none;">
+        <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-tabs" id="filterTabs">
+          <button class="filter-tab active" data-filter="all" onclick="filterReports('all')">
+            Semua <span class="tab-count" id="countAll">0</span>
+          </button>
+          <button class="filter-tab" data-filter="pending" onclick="filterReports('pending')">
+            Pending <span class="tab-count" id="countPending">0</span>
+          </button>
+          <button class="filter-tab" data-filter="ditinjau" onclick="filterReports('ditinjau')">
+            Ditinjau <span class="tab-count" id="countDitinjau">0</span>
+          </button>
+          <button class="filter-tab" data-filter="selesai" onclick="filterReports('selesai')">
+            Selesai <span class="tab-count" id="countSelesai">0</span>
+          </button>
+          
+          <select id="categoryFilter" onchange="handleCategoryFilter()" style="margin-left: 10px; padding: 0.5rem 1rem; border-radius: 8px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); outline: none; font-family: 'Inter', sans-serif; font-size: 0.9rem; cursor: pointer;">
+            <option value="all" style="color: #000;">Semua Kategori</option>
+            <option value="Akademik" style="color: #000;">Akademik</option>
+            <option value="Fasilitas" style="color: #000;">Fasilitas</option>
+            <option value="Keuangan" style="color: #000;">Keuangan</option>
+            <option value="Layanan" style="color: #000;">Layanan</option>
+            <option value="Keamanan" style="color: #000;">Keamanan</option>
+            <option value="Lainnya" style="color: #000;">Lainnya</option>
+          </select>
+        </div>
+        <div class="filter-search" style="display: flex; gap: 10px; align-items: center; border: none; padding: 0; background: transparent;">
+          <button onclick="exportToExcel()" style="background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s;">
+            📥 Backup Data (.xlsx)
+          </button>
+          <div style="position: relative; display: flex; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 0 1rem; height: 40px; transition: border-color 0.3s ease;">
+            <span class="search-icon" style="color: var(--text-muted);">🔍</span>
+            <input type="text" id="searchInput" placeholder="Cari laporan..." oninput="handleSearch()" style="background: transparent; border: none; color: var(--text-main); font-size: 0.9rem; margin-left: 8px; outline: none; width: 150px;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Reports Table -->
+      <div class="reports-table-wrapper">
+        <table class="reports-table" id="reportsTable">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Kategori</th>
+              <th>Preview Laporan</th>
+              <th>Status</th>
+              <th>Tanggal</th>
+            </tr>
+          </thead>
+          <tbody id="reportsBody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+          <div class="empty-icon">📭</div>
+          <h3>Belum Ada Laporan</h3>
+          <p>Laporan aspirasi mahasiswa akan muncul di sini.</p>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-overlay" id="tableLoading" style="display: none;">
+          <div class="loading-spinner"></div>
+          <div class="loading-text">Memuat laporan...</div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination" style="display: none;">
+          <div class="pagination-info" id="paginationInfo">Menampilkan 1-10 dari 0 laporan</div>
+          <div class="pagination-controls" id="paginationControls">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+      <!-- End Reports View -->
+    </main>
+  </div>
+
+  <!-- ============================================
+       REPORT DETAIL MODAL
+       ============================================ -->
+  <div class="modal-overlay" id="reportModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Detail Laporan</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-detail-group">
+          <div class="modal-detail-label">Kode Tracking</div>
+          <div class="modal-detail-value modal-tracking-code" id="modalTracking">-</div>
+        </div>
+        <div class="modal-detail-group">
+          <div class="modal-detail-label">Kategori</div>
+          <div class="modal-detail-value" id="modalKategori">-</div>
+        </div>
+        <div class="modal-detail-group">
+          <div class="modal-detail-label">Tanggal Masuk</div>
+          <div class="modal-detail-value" id="modalDate">-</div>
+        </div>
+        <div class="modal-detail-group">
+          <div class="modal-detail-label">Isi Laporan</div>
+          <div class="modal-detail-value report-text" id="modalIsi">-</div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--glass-border); margin: 1.5rem 0;">
+
+        <div class="modal-form-group">
+          <label for="modalStatus">Ubah Status</label>
+          <select id="modalStatus" class="modal-select">
+            <option value="pending">⏳ Pending</option>
+            <option value="ditinjau">👀 Ditinjau</option>
+            <option value="selesai">✅ Selesai</option>
+          </select>
+        </div>
+
+        <div class="modal-form-group">
+          <label for="modalNotes">Catatan Admin <span style="color: var(--text-muted); font-weight: 400;">(opsional — terlihat oleh pelapor)</span></label>
+          <textarea id="modalNotes" class="modal-textarea" placeholder="Tulis catatan atau respons untuk pelapor..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="closeModal()">Batal</button>
+        <button class="btn-modal-save" id="modalSaveBtn" onclick="saveReport()">
+          <span id="modalSaveText">💾 Simpan Perubahan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
